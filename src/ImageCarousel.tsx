@@ -2,61 +2,76 @@ import React, { useEffect, useState } from "react";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import type { Sculpture } from "./sculptures";
 import { sculptureList as initialSculp } from "./sculptures";
+import Image from "./Image.tsx";
+import useViewport from "./utils/useViewport";
 
-export default function ImageCarousel({viewportWidth}) {
+// const noOfImgs = {
+//   'default': 1,
+//   '>600': 2,
+//   '>1000': 3
+// }
+
+export default function ImageCarousel() {
+  const { width: viewportWidth } = useViewport();
   const [sculptures, setSculptures] = useState<Sculpture[]>(initialSculp);
-  const [idx, setIdx] = useState(0);
-  const [showDesc, setShowDesc] = useState(false);
-  // const [viewportWidth, setViewportWidth] = useState(); 
+  console.log("viewport width: ", viewportWidth);
+
+
+  function findNoOfImgsToShow(width: number) {
+    if (width < 600) return 1;
+    else if (width > 600 && width <= 1000) return 2;
+    return 3;
+  }
+  const noOfImgsToShow = findNoOfImgsToShow(viewportWidth);
+  console.log("noOfImgsToShow: ", noOfImgsToShow);
+  const [startIdx, setStartIdx] = useState(0);
+  const [endIdx, setEndIdx] = useState(noOfImgsToShow);
+  const currentImgs = sculptures.slice(startIdx, endIdx);
+
 
   function showNextSculp() {
-    if (idx == sculptures.length - 1) {
-      setIdx(0);
+      console.log("from showNextSculp fun, endIdx: ", endIdx);
+
+    if (endIdx === sculptures.length - 1) {
+      console.log("at end of scultpures array");
+      // console.log(sculptures);
+      setStartIdx(0);
+      setEndIdx(noOfImgsToShow - 1);
       return;
     }
-    setIdx((idx) => idx + 1);
+    setStartIdx(startIdx + noOfImgsToShow);
+    setEndIdx(endIdx + noOfImgsToShow);
   }
-  function showPrevSculp(){
-    // console.log('show prev sculp called')
-    if(idx === 0) setIdx(sculptures.length-1);
-    else setIdx(idx-1);
+  function showPrevSculp() {
+    setStartIdx(startIdx - noOfImgsToShow);
+    setEndIdx(endIdx - noOfImgsToShow);
   }
-  function changeVisibility() {
-    setShowDesc((showDesc) => !showDesc);
-  }
-  useEffect(()=> {
-    
-  }, [])
-  const sculp = sculptures[idx];
-  const arrowButtonBaseStyles = `p-2 rounded-full bg-white/70 hover:bg-pink-100 transition-colors top-1/2 `
-  // console.log() 
+  // const sculp = sculptures[idx];
+  const arrowButtonBaseStyles = `p-2 rounded-full top-1/2 
+            cursor-pointer
+            bg-blue-600 hover:bg-blue-700 text-black transition-colors
+            disabled:cursor-not-allowed disabled:opacity-50 disabled:bg-gray-400`;
+  // console.log()
 
   return (
-    <div className="my-24 mx-auto w-1/2 flex flex-col items-center gap-2 border border-amber-700  ">
-      <span>{`${idx + 1} / ${sculptures.length}`}</span>
-      <h2>{sculp.name}</h2>
-      <div className="imgWrapper relative">
-        <img src={sculp.url} alt="" />
-        <button
-          className=" absolute p-2 rounded-full bg-white/70 hover:bg-pink-100 transition-colors top-1/2 left-0 -translate-x-1/2 -translate-y-1/2"
-          onClick={showPrevSculp}
-        >
-          <ArrowLeft></ArrowLeft>
-        </button>
-        <button
-         className={`${arrowButtonBaseStyles}  absolute  top-1/2 right-0 translate-x-1/2 -translate-y-1/2 `}
-         onClick={showNextSculp}
-         > 
-         
-          <ArrowRight ></ArrowRight>
-        </button>
-      </div>
-      <button onClick={changeVisibility} className="block !bg-pink-300  ">
-        {showDesc ? "Hide Description" : "Show Description"}{" "}
+    <div className="flex imgsWrapper min-h-28 relative border border-amber-500 ">
+      {currentImgs.map((img) => (
+        <Image key={img.url} url={img.url}></Image>
+      ))}
+
+      <button
+        className={`${arrowButtonBaseStyles} absolute  top-1/2 left-0 -translate-x-1/2 -translate-y-1/2`}
+        onClick={showPrevSculp}
+        disabled={startIdx === 0 ? true : false}
+      >
+        <ArrowLeft></ArrowLeft>
       </button>
-      <div>{showDesc ? sculp.description : null}</div>
+      <button
+        className={`${arrowButtonBaseStyles}  absolute  top-1/2 right-0 translate-x-1/2 -translate-y-1/2 `}
+        onClick={showNextSculp}
+      >
+        <ArrowRight></ArrowRight>
+      </button>
     </div>
   );
 }
-
-
