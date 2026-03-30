@@ -25,18 +25,19 @@ export default function ImageCarousel() {
   const noOfImgsToShow = findNoOfImgsToShow(viewportWidth);
   console.log("noOfImgsToShow: ", noOfImgsToShow);
   const [startIdx, setStartIdx] = useState(0);
-  const [endIdx, setEndIdx] = useState(noOfImgsToShow);
-  const currentImgs = sculptures.slice(startIdx, endIdx);
-
+  const [endIdx, setEndIdx] = useState(noOfImgsToShow-1);
+  const currentImgs = sculptures.slice(startIdx, endIdx+1); //endIdx+1 as the 2nd param is exclusive 
+  
 
   function showNextSculp() {
       console.log("from showNextSculp fun, endIdx: ", endIdx);
+      console.log(sculptures.length)
 
     if (endIdx === sculptures.length - 1) {
       console.log("at end of scultpures array");
       // console.log(sculptures);
       setStartIdx(0);
-      setEndIdx(noOfImgsToShow - 1);
+      setEndIdx(noOfImgsToShow- 1);
       return;
     }
     setStartIdx(startIdx + noOfImgsToShow);
