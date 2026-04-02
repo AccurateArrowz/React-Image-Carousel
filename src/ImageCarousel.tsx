@@ -70,7 +70,7 @@ export default function ImageCarousel({ noOfImgsToShow }: ImageCarouselProps) {
   // console.log()
 
   return (
-    <div className="flex imgsWrapper min-h-28 relative border border-amber-500 justify-center ">
+    <div className="flex imgsWrapper h-[200px] relative border border-amber-500 justify-center ">
       {currentImgs.map((img) => (
         <Image key={img.url} url={img.url}></Image>
       ))}
