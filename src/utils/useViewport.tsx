@@ -1,10 +1,10 @@
-import { useEffect, useState } from 'react'
+import { useLayoutEffect, useState } from 'react'
 
 export default function useViewport() {
     const [width, setWidth] = useState(() => window.innerWidth);
     const [height, setHeight] = useState(() => window.innerHeight);
 
-    useEffect(() => {
+    useLayoutEffect(() => {
         function onResize() {
             setWidth(window.innerWidth);
             setHeight(window.innerHeight);

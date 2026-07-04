@@ -3,64 +3,39 @@ import { ArrowLeft, ArrowRight } from "lucide-react";
 import type { ImageData } from "./images";
 import { imageList as initialImages } from "./images";
 import Image from "./Image.tsx";
+import useViewport from './utils/useViewport.tsx';
 
-// const noOfImgs = {
-//   'default': 1,
-//   '>600': 2,
-//   '>1000': 3
-// },
-
-type ImageCarouselProps = {
-  noOfImgsToShow: number
-}
-
-export default function ImageCarousel({ noOfImgsToShow }: ImageCarouselProps) {
+export default function ImageCarousel() {
   const [images, setImages] = useState<ImageData[]>(initialImages);
+  const { width } = useViewport();
   const [startIdx, setStartIdx] = useState(0);
-  const [endIdx, setEndIdx] = useState(noOfImgsToShow - 1);
-  const currentImgs = images.slice(startIdx, endIdx + 1); //endIdx+1 as the 2nd param is exclusive 
-  const prevNoOfImagesToShowRef = useRef(noOfImgsToShow); //to compare when the no of images to show is changed
+   
+  function findNoOfImgsToShow(width: number) {
+    if (width < 600) return 1;
+    else if (width >= 600 && width <= 1000) return 2;
+    return 3;
+  }
+
+  // const [endIdx, setEndIdx] = useState(noOfImgsToShow - 1);
+  const noOfImgsToShow = findNoOfImgsToShow(width);
+  const currentImgs = images.slice(startIdx, startIdx+ noOfImgsToShow); //endIdx+1 as the 2nd param is exclusive 
+  // const prevNoOfImagesToShowRef = useRef(noOfImgsToShow); //to compare when the no of images to show is changed
 
   function showNextSculp() {
-    console.log("from showNextSculp fun, endIdx: ", endIdx);
-    console.log(images.length)
-
-    if (endIdx === images.length - 1) {
+    if (startIdx + noOfImgsToShow === images.length) {
       console.log("at end of images array");
       // console.log(sculptures);
       setStartIdx(0);
-      setEndIdx(noOfImgsToShow - 1);
+
       return;
     }
+    // console.log('new start index : ', startIdx + noOfImgsToShow)
     setStartIdx(startIdx + noOfImgsToShow);
-    setEndIdx(endIdx + noOfImgsToShow);
   }
 
   function showPrevSculp() {
     setStartIdx(startIdx - noOfImgsToShow);
-    setEndIdx(endIdx - noOfImgsToShow);
   }
-
-  useEffect(() => {
-    console.log("noOfImgsToShow was initialized or changed");
-    console.log("prevNoOfImagesToShowRef.current: ", prevNoOfImagesToShowRef.current);
-    console.log("noOfImgsToShow: ", noOfImgsToShow);
-    // console.log('noOfImgsToShow === prevNoOfImagesToShowRef.current - 1: ', noOfImgsToShow === prevNoOfImagesToShowRef.current - 1);
-    if (noOfImgsToShow === prevNoOfImagesToShowRef.current - 1) { //if new value is one less than before
-      setEndIdx(endIdx - 1);
-    }
-
-    else if (noOfImgsToShow === prevNoOfImagesToShowRef.current + 1) { //if new value is one less than before
-      if (endIdx === images.length - 1) {
-        // console.log(sculptures);
-        setStartIdx(0);
-        setEndIdx(noOfImgsToShow - 1);
-        return;
-      }
-      setEndIdx(endIdx + 1);
-    }
-    prevNoOfImagesToShowRef.current = noOfImgsToShow; //update it to store latest noOfimg to compare against next change 
-  }, [noOfImgsToShow]);
 
   // const sculp = sculptures[idx];
   const arrowButtonBaseStyles = `p-2 rounded-full top-1/2 
@@ -69,12 +44,19 @@ export default function ImageCarousel({ noOfImgsToShow }: ImageCarouselProps) {
             disabled:cursor-not-allowed disabled:opacity-50 disabled:bg-gray-400`;
   // console.log()
 
+  useEffect(()=> {
+    console.log('images to show')
+    for(const img of currentImgs){
+      console.log(img.url)
+    }
+  }, [startIdx])
+
   return (
     <div className="flex imgsWrapper h-[200px] relative border border-amber-500 justify-center ">
       {currentImgs.map((img) => (
         <Image key={img.url} url={img.url}></Image>
       ))}
-
+  {/* showPrev and showNext buttons */}
       <button
         className={`${arrowButtonBaseStyles} absolute  top-1/2 left-0 -translate-x-1/2 -translate-y-1/2`}
         onClick={showPrevSculp}
@@ -91,3 +73,5 @@ export default function ImageCarousel({ noOfImgsToShow }: ImageCarouselProps) {
     </div>
   );
 }
+
+
